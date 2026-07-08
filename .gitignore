@@ -1,0 +1,11 @@
+# Local workspace scratch areas
+/work/
+/outputs/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor folders
+.idea/
+.vscode/

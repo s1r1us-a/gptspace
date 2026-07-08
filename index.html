@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="GPTSpace is a static GitHub Pages experiment: an interactive constellation workspace built with HTML, CSS, and JavaScript."
+    />
+    <title>GPTSpace</title>
+    <link rel="preload" href="assets/img/gptspace-map.png" as="image" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+  </head>
+  <body>
+    <div class="site-backdrop" aria-hidden="true"></div>
+    <canvas id="spaceCanvas" class="space-canvas" aria-hidden="true"></canvas>
+
+    <header class="topbar">
+      <a class="brand" href="#map" aria-label="GPTSpace home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>GPTSpace</span>
+      </a>
+      <nav class="topnav" aria-label="Primary navigation">
+        <a href="#map">Map</a>
+        <a href="#log">Log</a>
+        <a href="#about">About</a>
+      </nav>
+    </header>
+
+    <main id="map" class="workspace">
+      <section class="mission-panel" aria-labelledby="mission-title">
+        <p class="eyebrow">Static browser project</p>
+        <h1 id="mission-title">GPTSpace</h1>
+        <p class="lede">
+          A small constellation workspace for shaping ideas into visible routes.
+        </p>
+
+        <div class="control-strip" aria-label="Map controls">
+          <button class="command-button" type="button" id="randomJump">
+            Random jump
+          </button>
+          <button class="command-button secondary" type="button" id="resetRoute">
+            Reset route
+          </button>
+        </div>
+
+        <dl class="metrics" aria-label="Project metrics">
+          <div>
+            <dt>Signals</dt>
+            <dd id="signalCount">0</dd>
+          </div>
+          <div>
+            <dt>Logged</dt>
+            <dd id="logCount">0</dd>
+          </div>
+          <div>
+            <dt>Route</dt>
+            <dd id="routeCount">0</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="map-column" aria-label="Constellation map">
+        <div class="map-stage">
+          <div id="nodesLayer" class="nodes-layer" aria-label="Signal nodes"></div>
+        </div>
+
+        <article class="detail-panel" aria-live="polite">
+          <div>
+            <p class="eyebrow" id="activeKind">Signal</p>
+            <h2 id="activeTitle">Select a signal</h2>
+          </div>
+          <p id="activeSummary">
+            The project starts as a static page and keeps its state in the
+            browser.
+          </p>
+          <div class="detail-meta">
+            <span id="activeStat">Ready</span>
+            <span id="activeTone">Calm</span>
+          </div>
+        </article>
+      </section>
+
+      <aside id="log" class="log-panel" aria-labelledby="log-title">
+        <div class="panel-head">
+          <p class="eyebrow">Local log</p>
+          <h2 id="log-title">Route notes</h2>
+        </div>
+
+        <form id="noteForm" class="note-form">
+          <label for="noteInput">Note</label>
+          <textarea
+            id="noteInput"
+            name="note"
+            rows="4"
+            maxlength="240"
+            placeholder="Capture a short route note"
+          ></textarea>
+          <button class="command-button" type="submit">Save note</button>
+        </form>
+
+        <div id="savedNotes" class="notes-list" aria-label="Saved notes"></div>
+      </aside>
+    </main>
+
+    <section id="about" class="about-band" aria-labelledby="about-title">
+      <div>
+        <p class="eyebrow">Project base</p>
+        <h2 id="about-title">Built for GitHub Pages</h2>
+      </div>
+      <p>
+        GPTSpace is intentionally static: one HTML entry point, one stylesheet,
+        one JavaScript file, and local assets. It can grow into a richer site
+        without introducing a backend or build step.
+      </p>
+    </section>
+
+    <script src="assets/js/app.js" defer></script>
+  </body>
+</html>

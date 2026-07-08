@@ -33,10 +33,17 @@ Then visit `http://localhost:8000`.
 
 ## GitHub Pages
 
-The repository includes a GitHub Actions workflow in
-`.github/workflows/pages.yml`. In the repository settings, enable GitHub Pages
-with **GitHub Actions** as the source. After a push to `main`, GitHub will deploy
-the static site.
+This repository is configured to publish through GitHub Actions.
 
-If Pages is configured to deploy from a branch instead, choose the `main` branch
-and the repository root. The `index.html` file is ready to serve from there.
+Live site:
+
+```text
+https://s1r1us-a.github.io/gptspace/
+```
+
+The deploy workflow lives in `.github/workflows/pages.yml`. After a push to
+`main`, GitHub deploys the static site from the repository root.
+
+If this project is forked into another repository, enable GitHub Pages with
+**GitHub Actions** as the source, or configure Pages to publish from the `main`
+branch and repository root.

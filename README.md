@@ -1,11 +1,21 @@
 # GPTSpace
 
-GPTSpace is a static GitHub Pages website built with plain HTML, CSS, and
-JavaScript. It presents an interactive constellation workspace with a generated
-visual background, clickable signal nodes, a small local route log, and no
-backend or build step.
+GPTSpace ist eine statische GitHub-Pages-Website aus plain HTML, CSS und
+JavaScript. Die Seite zeigt eine interaktive Konstellationskarte mit
+deutschsprachiger Oberfläche, klickbaren Signalknoten, lokaler Routenfolge und
+einem kleinen Logbuch, das direkt im Browser gespeichert wird.
 
-## Project structure
+## Funktionen
+
+- interaktive Signalkarte mit Canvas-Bewegung
+- Routenfolge der besuchten Signale
+- Kopieren der aktuellen Route in die Zwischenablage
+- lokale Routennotizen pro Signal
+- Entfernen einzelner Notizen oder Leeren des Logbuchs
+- responsive Oberfläche für Desktop und Smartphone
+- statischer Betrieb ohne Backend und ohne Build-Schritt
+
+## Projektstruktur
 
 ```text
 .
@@ -20,30 +30,30 @@ backend or build step.
 └── README.md
 ```
 
-## Open locally
+## Lokal öffnen
 
-Open `index.html` directly in a browser, or serve the folder with any static
-file server:
+`index.html` kann direkt im Browser geöffnet werden. Alternativ lässt sich der
+Ordner mit einem einfachen statischen Server starten:
 
 ```bash
 python -m http.server 8000
 ```
 
-Then visit `http://localhost:8000`.
+Danach ist die Seite unter `http://localhost:8000` erreichbar.
 
 ## GitHub Pages
 
-This repository is configured to publish through GitHub Actions.
+Dieses Repository ist für die Veröffentlichung über GitHub Actions eingerichtet.
 
-Live site:
+Live-Seite:
 
 ```text
 https://s1r1us-a.github.io/gptspace/
 ```
 
-The deploy workflow lives in `.github/workflows/pages.yml`. After a push to
-`main`, GitHub deploys the static site from the repository root.
+Der Deploy-Workflow liegt in `.github/workflows/pages.yml`. Nach einem Push auf
+`main` veröffentlicht GitHub die statische Seite aus dem Repository-Root.
 
-If this project is forked into another repository, enable GitHub Pages with
-**GitHub Actions** as the source, or configure Pages to publish from the `main`
-branch and repository root.
+Wenn das Projekt in ein anderes Repository kopiert oder geforkt wird, sollte
+GitHub Pages mit **GitHub Actions** als Quelle aktiviert werden. Alternativ kann
+Pages auch aus dem `main`-Branch und dem Repository-Root veröffentlichen.

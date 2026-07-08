@@ -1,69 +1,69 @@
 const signals = [
   {
     id: "origin",
-    label: "Origin",
-    kind: "Brief",
+    label: "Ursprung",
+    kind: "Auftakt",
     x: 20,
     y: 30,
     color: "#43d4bf",
-    summary: "The first stable version: static, readable, and ready for Pages.",
-    stat: "Entry point",
-    tone: "Clear",
+    summary: "Die erste stabile Fassung: statisch, lesbar und bereit für Pages.",
+    stat: "Einstieg",
+    tone: "Klar",
   },
   {
     id: "orbit",
-    label: "Orbit",
+    label: "Umlauf",
     kind: "System",
     x: 38,
     y: 18,
     color: "#f3b45d",
-    summary: "A light file structure keeps future features easy to place.",
-    stat: "No build",
-    tone: "Lean",
+    summary: "Eine leichte Dateistruktur hält künftige Erweiterungen greifbar.",
+    stat: "Ohne Build",
+    tone: "Schlank",
   },
   {
     id: "pulse",
-    label: "Pulse",
-    kind: "Interface",
+    label: "Puls",
+    kind: "Oberfläche",
     x: 58,
     y: 35,
     color: "#79b8ff",
-    summary: "Canvas motion and HTML controls share the same constellation state.",
-    stat: "Interactive",
-    tone: "Alive",
+    summary: "Canvas-Bewegung und HTML-Steuerung teilen denselben Kartenstatus.",
+    stat: "Interaktiv",
+    tone: "Lebendig",
   },
   {
     id: "archive",
-    label: "Archive",
-    kind: "Storage",
+    label: "Archiv",
+    kind: "Speicher",
     x: 78,
     y: 24,
     color: "#ff8b8b",
-    summary: "Route notes stay in localStorage and never require a backend.",
-    stat: "Local only",
-    tone: "Private",
+    summary: "Routennotizen bleiben im lokalen Browser und brauchen kein Backend.",
+    stat: "Nur lokal",
+    tone: "Privat",
   },
   {
     id: "vector",
-    label: "Vector",
+    label: "Vektor",
     kind: "Route",
     x: 31,
     y: 68,
     color: "#b5f06a",
-    summary: "The map tracks visited signals as a visible route through the page.",
-    stat: "Memory",
-    tone: "Directional",
+    summary: "Die Karte merkt besuchte Signale als sichtbare Spur durch die Seite.",
+    stat: "Gedächtnis",
+    tone: "Gerichtet",
   },
   {
     id: "horizon",
-    label: "Horizon",
-    kind: "Growth",
+    label: "Horizont",
+    kind: "Ausbau",
     x: 67,
     y: 74,
     color: "#f4df75",
-    summary: "The project can expand through new static sections or JS modules.",
-    stat: "Extendable",
-    tone: "Open",
+    summary: "Das Projekt kann über weitere statische Bereiche oder JS-Module wachsen.",
+    stat: "Erweiterbar",
+    tone: "Offen",
   },
 ];
 
@@ -81,6 +81,8 @@ const ctx = canvas.getContext("2d");
 const noteForm = document.querySelector("#noteForm");
 const noteInput = document.querySelector("#noteInput");
 const savedNotes = document.querySelector("#savedNotes");
+const routeList = document.querySelector("#routeList");
+const statusMessage = document.querySelector("#statusMessage");
 
 const elements = {
   activeKind: document.querySelector("#activeKind"),
@@ -95,6 +97,7 @@ const elements = {
 
 let animationFrame = 0;
 let pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+let statusTimer = 0;
 
 function loadState() {
   try {
@@ -154,6 +157,7 @@ function setActive(id) {
   elements.activeStat.textContent = signal.stat;
   elements.activeTone.textContent = signal.tone;
 
+  renderRoute();
   updateMetrics();
   saveState();
 }
@@ -164,13 +168,30 @@ function updateMetrics() {
   elements.routeCount.textContent = state.visited.length.toString();
 }
 
+function renderRoute() {
+  routeList.innerHTML = "";
+
+  state.visited.forEach((id, index) => {
+    const signal = signals.find((item) => item.id === id);
+    if (!signal) {
+      return;
+    }
+
+    const item = document.createElement("li");
+    item.className = signal.id === state.activeId ? "is-current" : "";
+    item.style.setProperty("--node-color", signal.color);
+    item.textContent = `${index + 1}. ${signal.label}`;
+    routeList.append(item);
+  });
+}
+
 function renderNotes() {
   savedNotes.innerHTML = "";
 
   if (state.notes.length === 0) {
     const empty = document.createElement("p");
     empty.className = "empty-state";
-    empty.textContent = "No route notes yet.";
+    empty.textContent = "Noch keine Routennotizen.";
     savedNotes.append(empty);
     return;
   }
@@ -184,19 +205,75 @@ function renderNotes() {
 
       const time = document.createElement("time");
       time.dateTime = note.createdAt;
-      time.textContent = new Intl.DateTimeFormat("en", {
+      time.textContent = new Intl.DateTimeFormat("de-DE", {
         month: "short",
         day: "numeric",
         hour: "2-digit",
         minute: "2-digit",
       }).format(new Date(note.createdAt));
 
+      const signal = signals.find((item) => item.id === note.signalId);
       const body = document.createElement("p");
       body.textContent = note.text;
 
-      card.append(time, body);
+      const noteMeta = document.createElement("span");
+      noteMeta.className = "note-meta";
+      noteMeta.textContent = signal ? `Signal: ${signal.label}` : "Signal: frei";
+
+      const removeButton = document.createElement("button");
+      removeButton.type = "button";
+      removeButton.className = "text-button";
+      removeButton.textContent = "Entfernen";
+      removeButton.addEventListener("click", () => removeNote(note.createdAt));
+
+      card.append(time, body, noteMeta, removeButton);
       savedNotes.append(card);
     });
+}
+
+function removeNote(createdAt) {
+  state.notes = state.notes.filter((note) => note.createdAt !== createdAt);
+  renderNotes();
+  updateMetrics();
+  saveState();
+  showStatus("Notiz entfernt.");
+}
+
+function showStatus(message) {
+  statusMessage.textContent = message;
+  window.clearTimeout(statusTimer);
+  statusTimer = window.setTimeout(() => {
+    statusMessage.textContent = "";
+  }, 2600);
+}
+
+async function copyRoute() {
+  const route = state.visited
+    .map((id, index) => {
+      const signal = signals.find((item) => item.id === id);
+      return signal ? `${index + 1}. ${signal.label}` : null;
+    })
+    .filter(Boolean)
+    .join("\n");
+  const routeText = route || "Noch keine Route.";
+
+  try {
+    await navigator.clipboard.writeText(routeText);
+    showStatus("Route kopiert.");
+  } catch {
+    const helper = document.createElement("textarea");
+    helper.value = routeText;
+    helper.setAttribute("readonly", "");
+    helper.style.position = "fixed";
+    helper.style.inset = "auto auto 0 0";
+    helper.style.opacity = "0";
+    document.body.append(helper);
+    helper.select();
+
+    const copied = document.execCommand("copy");
+    helper.remove();
+    showStatus(copied ? "Route kopiert." : "Route kann markiert werden.");
+  }
 }
 
 function resizeCanvas() {
@@ -269,8 +346,25 @@ document.querySelector("#randomJump").addEventListener("click", () => {
 
 document.querySelector("#resetRoute").addEventListener("click", () => {
   state.visited = [state.activeId];
+  renderRoute();
   updateMetrics();
   saveState();
+  showStatus("Route zurückgesetzt.");
+});
+
+document.querySelector("#copyRoute").addEventListener("click", copyRoute);
+
+document.querySelector("#clearNotes").addEventListener("click", () => {
+  if (state.notes.length === 0) {
+    showStatus("Keine Notizen vorhanden.");
+    return;
+  }
+
+  state.notes = [];
+  renderNotes();
+  updateMetrics();
+  saveState();
+  showStatus("Notizen geleert.");
 });
 
 noteForm.addEventListener("submit", (event) => {
@@ -291,6 +385,7 @@ noteForm.addEventListener("submit", (event) => {
   renderNotes();
   updateMetrics();
   saveState();
+  showStatus("Notiz gespeichert.");
 });
 
 window.addEventListener("pointermove", (event) => {
